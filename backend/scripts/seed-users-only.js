@@ -1,0 +1,196 @@
+const mongoose = require('mongoose');
+const User = require('../models/User');
+require('dotenv').config();
+
+const seedUsers = [
+  {
+    name: 'Admin User',
+    email: 'admin@alumniconnect.com',
+    password: 'admin123',
+    batch: '2018',
+    role: 'System Administrator',
+    skills: ['Management', 'Leadership', 'System Administration'],
+    company: 'Alumni Connect',
+    location: 'Global',
+    bio: 'System administrator managing the Alumni Connect platform.',
+    preferences: {
+      mentorshipAvailable: true,
+      profileVisibility: 'public'
+    },
+    mentorshipProfile: {
+      expertise: ['Leadership', 'Management', 'Career Guidance'],
+      experience: 'Over 5 years of experience in system administration and team leadership.',
+      availability: 'high'
+    }
+  },
+  {
+    name: 'John Doe',
+    email: 'john.doe@gmail.com',
+    password: 'password123',
+    batch: '2019',
+    role: 'Senior Software Engineer',
+    skills: ['JavaScript', 'React', 'Node.js', 'Python'],
+    company: 'Google',
+    location: 'San Francisco, CA',
+    bio: 'Passionate software engineer with expertise in full-stack development.',
+    linkedin: 'https://linkedin.com/in/johndoe',
+    github: 'https://github.com/johndoe',
+    preferences: {
+      mentorshipAvailable: true,
+      profileVisibility: 'public'
+    },
+    mentorshipProfile: {
+      expertise: ['Full Stack Development', 'JavaScript', 'Career Transition'],
+      experience: 'Senior engineer with 5+ years at top tech companies.',
+      availability: 'medium'
+    }
+  },
+  {
+    name: 'Sarah Wilson',
+    email: 'sarah.wilson@outlook.com',
+    password: 'password123',
+    batch: '2020',
+    role: 'Product Manager',
+    skills: ['Product Strategy', 'Agile', 'Analytics'],
+    company: 'Microsoft',
+    location: 'Seattle, WA',
+    bio: 'Product manager focused on user experience and data-driven decisions.',
+    linkedin: 'https://linkedin.com/in/sarahwilson',
+    preferences: {
+      mentorshipAvailable: true,
+      profileVisibility: 'alumni-only'
+    },
+    mentorshipProfile: {
+      expertise: ['Product Management', 'Strategy', 'User Research'],
+      experience: 'Product manager with experience launching successful products.',
+      availability: 'medium'
+    }
+  },
+  {
+    name: 'Mike Johnson',
+    email: 'mike.johnson@yahoo.com',
+    password: 'password123',
+    batch: '2018',
+    role: 'Data Scientist',
+    skills: ['Python', 'Machine Learning', 'SQL', 'Statistics'],
+    company: 'Netflix',
+    location: 'Los Gatos, CA',
+    bio: 'Data scientist specializing in machine learning and predictive analytics.',
+    linkedin: 'https://linkedin.com/in/mikejohnson',
+    github: 'https://github.com/mikejohnson',
+    preferences: {
+      mentorshipAvailable: true,
+      profileVisibility: 'public'
+    },
+    mentorshipProfile: {
+      expertise: ['Data Science', 'Machine Learning', 'Python'],
+      experience: 'Senior data scientist with expertise in ML and analytics.',
+      availability: 'low'
+    }
+  },
+  {
+    name: 'Emily Chen',
+    email: 'emily.chen@gmail.com',
+    password: 'password123',
+    batch: '2021',
+    role: 'UX Designer',
+    skills: ['Figma', 'User Research', 'Prototyping'],
+    company: 'Airbnb',
+    location: 'San Francisco, CA',
+    bio: 'UX designer passionate about creating intuitive user experiences.',
+    linkedin: 'https://linkedin.com/in/emilychen',
+    preferences: {
+      mentorshipAvailable: true,
+      profileVisibility: 'alumni-only'
+    },
+    mentorshipProfile: {
+      expertise: ['UX Design', 'User Research', 'Design Systems'],
+      experience: 'UX designer with experience in consumer products.',
+      availability: 'high'
+    }
+  },
+  {
+    name: 'Alex Kumar',
+    email: 'alex.kumar@gmail.com',
+    password: 'password123',
+    batch: '2017',
+    role: 'DevOps Engineer',
+    skills: ['AWS', 'Docker', 'Kubernetes', 'CI/CD'],
+    company: 'Amazon',
+    location: 'Austin, TX',
+    bio: 'DevOps engineer focused on scalable infrastructure and automation.',
+    linkedin: 'https://linkedin.com/in/alexkumar',
+    github: 'https://github.com/alexkumar',
+    preferences: {
+      mentorshipAvailable: true,
+      profileVisibility: 'public'
+    },
+    mentorshipProfile: {
+      expertise: ['DevOps', 'Cloud Infrastructure', 'Automation'],
+      experience: 'Senior DevOps engineer with cloud and automation expertise.',
+      availability: 'medium'
+    }
+  },
+  {
+    name: 'Priya Sharma',
+    email: 'student1@college.edu',
+    password: 'student123',
+    batch: '2024',
+    role: 'Computer Science Student',
+    skills: ['Java', 'Python', 'Web Development'],
+    location: 'Mumbai, India',
+    bio: 'Final year CS student looking for mentorship and career guidance.',
+    preferences: {
+      mentorshipAvailable: false,
+      profileVisibility: 'alumni-only'
+    }
+  },
+  {
+    name: 'Rahul Patel',
+    email: 'student2@college.edu',
+    password: 'student123',
+    batch: '2026',
+    role: 'Engineering Student',
+    skills: ['C++', 'Data Structures', 'Algorithms'],
+    location: 'Delhi, India',
+    bio: 'Sophomore engineering student passionate about software development.',
+    preferences: {
+      mentorshipAvailable: false,
+      profileVisibility: 'alumni-only'
+    }
+  }
+];
+
+async function seedUsersOnly() {
+  try {
+    // Connect to MongoDB
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log('Connected to MongoDB');
+
+    // Clear existing users
+    await User.deleteMany({});
+    console.log('Cleared existing users');
+
+    // Create users
+    for (const userData of seedUsers) {
+      const user = new User(userData);
+      await user.save();
+      console.log(`Created user: ${user.name} (${user.email})`);
+    }
+
+    console.log('\n✅ Users seeded successfully!');
+    console.log('\n🔐 Default Login Credentials:');
+    console.log('Admin: admin@alumniconnect.com / admin123');
+    console.log('User: john.doe@gmail.com / password123');
+    console.log('Student: student1@college.edu / student123');
+    
+  } catch (error) {
+    console.error('Error seeding users:', error);
+  } finally {
+    await mongoose.connection.close();
+    console.log('\nDatabase connection closed');
+  }
+}
+
+// Run the seed function
+seedUsersOnly();
